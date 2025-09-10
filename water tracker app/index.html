@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Water Intake Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #83a4d4, #b6fbff);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      width: 350px;
+      text-align: center;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    h1 { color: #0077b6; }
+    input, button {
+      padding: 10px;
+      margin: 8px 0;
+      width: 90%;
+      border-radius: 5px;
+      border: 1px solid #333;
+    }
+    button {
+      background: #0077b6;
+      color: #fff;
+      cursor: pointer;
+    }
+    button:hover { background: #005f7a; }
+    .progress {
+      margin-top: 20px;
+      font-size: 1.1em;
+      padding: 10px;
+      border-radius: 8px;
+      background: #e0f7fa;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>💧 Water Tracker</h1>
+    
+    <input type="number" id="age" placeholder="Enter your age">
+    <button onclick="setGoal()">Set Daily Goal</button>
+    
+    <div id="goalMessage"></div>
+    
+    <input type="number" id="waterInput" placeholder="Liters you drank (e.g., 0.5)">
+    <button onclick="addWater()">Add Water</button>
+    
+    <div class="progress" id="progressBox" style="display:none;">
+      <p id="consumed"></p>
+      <p id="remaining"></p>
+    </div>
+  </div>
+
+  <script>
+    let dailyGoal = 0;
+    let consumed = 0;
+
+    function setGoal() {
+      const age = parseInt(document.getElementById("age").value);
+      if (!age) { alert("Enter your age!"); return; }
+
+      if (age < 18) dailyGoal = 2;
+      else if (age <= 55) dailyGoal = 3;
+      else dailyGoal = 2.5;
+
+      consumed = 0;
+      document.getElementById("goalMessage").innerHTML = 
+        `<p>Your daily goal: <b>${dailyGoal} liters</b></p>`;
+      updateProgress();
+
+      // Set alert every 5 hours (5 * 60 * 60 * 1000 ms)
+      setInterval(reminder, 5 * 60 * 60 * 1000);
+    }
+
+    function addWater() {
+      const water = parseFloat(document.getElementById("waterInput").value);
+      if (!water || water <= 0) { alert("Enter a valid amount!"); return; }
+
+      consumed += water;
+      if (consumed > dailyGoal) consumed = dailyGoal;
+      updateProgress();
+      document.getElementById("waterInput").value = "";
+    }
+
+    function updateProgress() {
+      const remaining = (dailyGoal - consumed).toFixed(2);
+      document.getElementById("progressBox").style.display = "block";
+      document.getElementById("consumed").innerText = `Consumed: ${consumed.toFixed(2)} L`;
+      document.getElementById("remaining").innerText = `Remaining: ${remaining > 0 ? remaining : 0} L`;
+    }
+
+    function reminder() {
+      const remaining = (dailyGoal - consumed).toFixed(2);
+      if (remaining > 0) {
+        alert(`💧 Reminder: You still need to drink ${remaining} liters today!`);
+      }
+    }
+  </script>
+</body>
+</html>
